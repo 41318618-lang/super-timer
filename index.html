@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王閔弘的超級番茄鐘</title>
+    <style>
+        /* 網頁背景 (會被調色盤控制) */
+        body {
+            background-color: #007bff; /* 預設藍色 */
+            display: flex;
+            flex-direction: column; /* 直向排列 */
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            transition: background-color 0.3s;
+        }
+
+        /* 個人資料區塊 */
+        .personal-info {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+
+        /* 白色大圓盤 (番茄鐘本體) */
+        #tomato-clock {
+            width: 500px;
+            /* 為了放進更多東西，我們讓高度自動調整，但保持圓潤 */
+            min-height: 500px; 
+            background-color: white;
+            border-radius: 50px; /* 改成圓角矩形，比圓形更好放資料 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+            padding: 30px;
+        }
+
+        /* 時間顯示大字 */
+        #timer-display {
+            font-size: 80px;
+            color: #333;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        /* 輸入框與按鈕樣式 */
+        .input-group { margin-bottom: 10px; }
+        
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            font-size: 18px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+
+        #btn-set { background-color: #6c757d; }
+        #btn-start { background-color: #28a745; }
+        #btn-clear { background-color: #dc3545; }
+
+        /* 分隔線 */
+        hr {
+            width: 80%;
+            border: 0;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+
+        /* 調色盤區域 */
+        .palette-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* 顏色選擇器 */
+        #colorPicker {
+            width: 80px;
+            height: 40px;
+            border: none;
+            cursor: pointer;
+            background: none;
+            margin-bottom: 10px;
+        }
+
+        /* 顏色代碼顯示框 */
+        .code-display {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #555;
+            width: 80%;
+            text-align: left;
+        }
+        .code-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        .code-row:last-child { border-bottom: none; }
+        .label { font-weight: bold; color: #888; }
+
+        /* 特效類別 */
+        .urgent {
+            animation: blinkText 1s infinite;
+            color: #d9534f !important;
+        }
+        @keyframes blinkText {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        
+        .time-up-background {
+            animation: flashBackground 0.5s infinite !important;
+        }
+        @keyframes flashBackground {
+            0% { background-color: #FFFFE0; }
+            50% { background-color: #4B3621; }
+            100% { background-color: #FFFFE0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="personal-info">
+        <h2>姓名：王閔弘</h2>
+        <p>學號：41318618<br>日期：2025/12/29</p>
+    </div>
+
+    <div id="tomato-clock">
+        <div class="input-group">
+            <input type="number" id="input-min" placeholder="分" min="0" max="99" value="25"> :
+            <input type="number" id="input-sec" placeholder="秒" min="0" max="59" value="00">
+            <button id="btn-set" onclick="setTimer()">設定時間</button>
+        </div>
+
+        <div id="timer-display">25:00</div>
+
+        <div>
+            <button id="btn-start" onclick="startTimer()">開始計時</button>
+            <button id="btn-clear" onclick="clearTimer()">清除重置</button>
+        </div>
+
+        <hr> <div class="palette-area">
+            <label for="colorPicker" style="color:#666; margin-bottom:5px;">🎨 變更背景顏色：</label>
+            <input type="color" id="colorPicker" value="#007bff">
+            
+            <div class="code-display">
+                <div class="code-row">
+                    <span class="label">HEX</span>
+                    <span id="hexValue">#007bff</span>
+                </div>
+                <div class="code-row">
+                    <span class="label">RGB</span>
+                    <span id="rgbValue">rgb(0, 123, 255)</span>
+                </div>
+                <div class="code-row">
+                    <span class="label">HSL</span>
+                    <span id="hslValue">hsl(211, 100%, 50%)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 變數設定 ---
+        let timerInterval;
+        let totalSeconds = 1500;
+        let isRunning = false;
+        
+        // 抓取元素
+        const display = document.getElementById('timer-display');
+        const body = document.body;
+        const colorPicker = document.getElementById('colorPicker');
+        const hexDisplay = document.getElementById('hexValue');
+        const rgbDisplay = document.getElementById('rgbValue');
+        const hslDisplay = document.getElementById('hslValue');
+
+        // --- 番茄鐘功能 ---
+        function updateDisplay() {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function setTimer() {
+            stopTimerLogic();
+            resetStyles();
+            let min = parseInt(document.getElementById('input-min').value) || 0;
+            let sec = parseInt(document.getElementById('input-sec').value) || 0;
+            if (min > 99) min = 99;
+            if (sec > 59) sec = 59;
+            totalSeconds = min * 60 + sec;
+            updateDisplay();
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            if (totalSeconds <= 0) return;
+            isRunning = true;
+            timerInterval = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    updateDisplay();
+                    checkUrgency();
+                } else {
+                    timeIsUp();
+                }
+            }, 1000);
+        }
+
+        function stopTimerLogic() {
+            clearInterval(timerInterval);
+            isRunning = false;
+        }
+
+        function clearTimer() {
+            stopTimerLogic();
+            resetStyles();
+            setTimer(); 
+        }
+
+        function checkUrgency() {
+            if (totalSeconds <= 180 && totalSeconds > 0) {
+                display.classList.add('urgent');
+            } else {
+                display.classList.remove('urgent');
+            }
+        }
+
+        function timeIsUp() {
+            stopTimerLogic();
+            display.textContent = "00:00";
+            display.classList.remove('urgent');
+            body.classList.add('time-up-background');
+            alert("時間到！休息一下吧！");
+        }
+
+        function resetStyles() {
+            body.classList.remove('time-up-background');
+            display.classList.remove('urgent');
+            // 重置樣式時，恢復成使用者選擇的顏色，而不是強制變回藍色
+            body.style.backgroundColor = colorPicker.value;
+        }
+
+        // --- 調色盤功能 ---
+        colorPicker.addEventListener('input', updateColor);
+
+        function updateColor() {
+            // 如果正在閃爍警示中，暫時不改變背景
+            if (body.classList.contains('time-up-background')) return;
+
+            const hex = colorPicker.value;
+            body.style.backgroundColor = hex;
+            
+            // 更新數值顯示
+            hexDisplay.textContent = hex;
+            
+            const rgb = hexToRgb(hex);
+            rgbDisplay.textContent = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+
+            const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+            hslDisplay.textContent = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+        }
+
+        // 轉換公式
+        function hexToRgb(hex) {
+            hex = hex.replace('#', '');
+            var r = parseInt(hex.substring(0, 2), 16);
+            var g = parseInt(hex.substring(2, 4), 16);
+            var b = parseInt(hex.substring(4, 6), 16);
+            return { r, g, b };
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255, g /= 255, b /= 255;
+            var max = Math.max(r, g, b), min = Math.min(r, g, b);
+            var h, s, l = (max + min) / 2;
+            if (max == min) {
+                h = s = 0;
+            } else {
+                var d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                l: Math.round(l * 100)
+            };
+        }
+
+        // 初始化
+        updateDisplay();
+    </script>
+</body>
+</html>
